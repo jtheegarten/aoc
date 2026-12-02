@@ -4,7 +4,7 @@ import net.sheltem.aoc.Year
 
 private val days = listOf(
     "01" to Day01(),
-//    "02" to Day02(),
+    "02" to Day02(),
 //    "03" to Day03(),
 //    "04" to Day04(),
 //    "05" to Day05(),
@@ -17,3 +17,7 @@ private val days = listOf(
 //    "12" to Day12(),
 )
 class Year2026 : Year(2026, days)
+
+suspend fun main() {
+    Year2026().run()
+}

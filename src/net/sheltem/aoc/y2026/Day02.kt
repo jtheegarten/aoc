@@ -20,8 +20,9 @@ class Day02 : Day<Int>(16, 25) {
             if (c == pattern[pos]) {
                 steps += 6
             } else {
-                val newPos = (pattern + pattern).drop(pos).indexOf(c) + pos
-                steps += newPos - pos
+                val distance = distance(pattern[pos], c)
+                steps += distance
+                val newPos = pos + distance
                 pos = if (newPos >= pattern.length) newPos - pattern.length else newPos
             }
 
