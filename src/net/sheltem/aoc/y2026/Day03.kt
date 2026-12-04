@@ -8,24 +8,26 @@ import net.sheltem.common.y
 
 suspend fun main() = Day03().run()
 
-class Day03 : Day<Int> (30, 23) {
+class Day03 : Day<Int> (30, 50) {
 
     override suspend fun part1(input: List<String>): Int = input
         .toGrid<Char>()
         .countSquares()
 
-    override suspend fun part2(input: List<String>): Int = 23
+    override suspend fun part2(input: List<String>): Int = input
+        .toGrid<Char>()
+        .countSquares(true)
 
-    private fun Grid<Char>.countSquares(): Int {
+    private fun Grid<Char>.countSquares(bend: Boolean = false): Int {
         var squares = 0
         (0..this.maxY)
             .forEach { currY ->
                 (0..this.maxX)
                     .forEach { currX ->
-                        if (this.get(currX to currY) == '#') {
-                            val candidates = this.findCandidates(currX to currY)
+                        if (this[currX to currY] == '#') {
+                            val candidates = this.findCandidates(currX to currY, bend)
                             candidates.forEach {
-                                if (this.checkSquare(currX to currY, it - currX)) squares++
+                                if (this.checkSquare(currX to currY, it.x, it.y)) squares++
                             }
                         }
                     }
@@ -33,10 +35,24 @@ class Day03 : Day<Int> (30, 23) {
         return squares
     }
 
-    private fun Grid<Char>.checkSquare(pos: PositionInt, size: Int) =
-        this[pos.x + size to pos.y] == '#' && this[pos.x to pos.y + size] == '#' && this[pos.x + size to pos.y + size] == '#'
+    private fun Grid<Char>.checkSquare(pos: PositionInt, xDist: Int, yDist: Int): Boolean {
+        val firstCorner = pos.x + xDist to pos.y + yDist
+        val secondCorner = firstCorner.x - yDist to firstCorner.y + xDist
+        val thirdCorner = secondCorner.x - xDist to secondCorner.y - yDist
+        return this[firstCorner] == '#' && this[secondCorner] == '#' && this[thirdCorner] == '#'
+    }
 
-    private fun Grid<Char>.findCandidates(pos: PositionInt) =
-        ((pos.x + 1)..this.maxX)
-            .filter { this[it to pos.y] == '#' }
+    private fun Grid<Char>.findCandidates(pos: PositionInt, bend: Boolean) =
+        if (bend) {
+            ((pos.y)..this.maxY)
+                .flatMap { currY ->
+                    ((pos.x + 1)..this.maxX)
+                        .filter { this[it to currY] == '#' }
+                        .map { it - pos.x to currY - pos.y }
+                }
+        } else {
+            ((pos.x + 1)..this.maxX)
+                .filter { this[it to pos.y] == '#' }
+                .map { it - pos.x to 0 }
+        }
 }
