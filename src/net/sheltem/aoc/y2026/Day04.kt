@@ -12,11 +12,22 @@ class Day04 : Day<Int> (16, 29) {
 
     private fun solve(barcode: String): Int =
         (1..barcode.length).firstOrNull { patternSize ->
-            barcode.withIndex()
-                .filter { it.value != '?' }
-                .groupBy({ it.index % patternSize }, { it.value })
-                .values
-                .all { it.distinct().size == 1 }
+            val pattern = CharArray(patternSize) { '?' }
+            barcode.withIndex().all { (index, color) ->
+                if (color == '?') {
+                    true
+                } else {
+                    val patternIndex = index % patternSize
+                    when (pattern[patternIndex]) {
+                        '?' -> {
+                            pattern[patternIndex] = color
+                            true
+                        }
+                        color -> true
+                        else -> false
+                    }
+                }
+            }
         } ?: 0
 
 }
