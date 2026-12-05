@@ -7,7 +7,7 @@ private val days = listOf(
     "02" to Day02(),
     "03" to Day03(),
     "04" to Day04(),
-//    "05" to Day05(),
+    "05" to Day05(),
 //    "06" to Day06(),
 //    "07" to Day07(),
 //    "08" to Day08(),
