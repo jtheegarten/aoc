@@ -41,24 +41,17 @@ class Day05 : Day<Int>(4268, 35332647) {
         return results
     }
 
-    private fun List<Instruction>.findNumbers(): Set<Int> {
-        val queue = ArrayDeque<Int>()
-        val results = mutableSetOf<Int>()
-        queue.add(0)
-        while (queue.isNotEmpty()) {
-            val currentNode = queue.removeFirst()
-            this.map {
-                it.apply(currentNode)
-            }.forEach {
-                if (!results.contains(it)) {
-                    queue.add(it)
-                    results.add(it)
-                }
+    private fun List<Instruction>.findNumbers(): Set<Int> =
+        generateSequence { this }
+            .runningFold(setOf(0) to setOf(0)) { (frontier, found), instructions ->
+                val next = frontier
+                    .flatMap { number -> instructions.map { it.apply(number) } }
+                    .filterNot(found::contains)
+                    .toSet()
+                next to (found + next)
             }
-        }
-
-        return results
-    }
+            .first { (frontier, _) -> frontier.isEmpty() }
+            .second
 
     private fun List<Instruction>.apply(): Int =
         this.fold(0) { number, instruction ->
