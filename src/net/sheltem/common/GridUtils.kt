@@ -183,6 +183,31 @@ data class Grid<T>(
         return null
     }
 
+    fun bfs(
+        start: PositionInt,
+        goal: T,
+        blocked: (PositionInt) -> Boolean = { false },
+    ): List<PositionInt>? {
+        val frontier = ArrayDeque<PositionInt>()
+        val previous = mutableMapOf<PositionInt, PositionInt?>()
+        frontier.addLast(start)
+        previous[start] = null
+
+        while (frontier.isNotEmpty()) {
+            val current = frontier.removeFirst()
+            if (this[current] == goal) {
+                return generateSequence(current) { previous[it] }.toList().reversed()
+            }
+
+            current.neighbours { it in this && it !in previous && !blocked(it) }
+                .forEach { neighbour ->
+                    previous[neighbour] = current
+                    frontier.addLast(neighbour)
+                }
+        }
+        return null
+    }
+
     fun aStar(
         start: PositionInt,
         goal: PositionInt,
